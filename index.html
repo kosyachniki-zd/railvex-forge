@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Railvex Forge — Prompt Studio | RAILVEX PROJECT</title>
+  <meta name="theme-color" content="#040914" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23071122'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='30'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Railvex%20Forge%22%2C%22short_name%22%3A%22Railvex%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23040914%22%2C%22theme_color%22%3A%22%23040914%22%7D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #040914;
+      --surface: rgba(10, 19, 34, 0.74);
+      --surface-solid: #0a1322;
+      --border: rgba(56, 189, 248, 0.2);
+      --border-hover: rgba(125, 211, 252, 0.55);
+      --accent: #38bdf8;
+      --accent-deep: #0284c7;
+      --accent-soft: #bae6fd;
+      --btn-ink: #03101d;
+      --grid-line: rgba(56, 189, 248, 0.05);
+      --glow-spot: rgba(56, 189, 248, 0.16);
+      --orb-1: #0284c7;
+      --orb-2: #38bdf8;
+      --orb-3: #1d4ed8;
+      --snow-rgb: 224, 242, 254;
+      --shadow-hover: rgba(2, 132, 199, 0.16);
+      --cta-shadow: rgba(56, 189, 248, 0.35);
+      --cta-shadow-hover: rgba(56, 189, 248, 0.52);
+      --flash-border: rgba(125, 211, 252, 0.75);
+      --flash-glow: rgba(56, 189, 248, 0.2);
+      --toast-bg: #0ea5e9;
+      --toast-shadow: rgba(14, 165, 233, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 22px;
+    }
+
+    body.theme-amber-cold {
+      --bg: #0c0b06;
+      --surface: rgba(24, 21, 11, 0.76);
+      --surface-solid: #171409;
+      --border: rgba(212, 178, 76, 0.2);
+      --border-hover: rgba(234, 205, 112, 0.52);
+      --accent: #d4b24c;
+      --accent-deep: #967925;
+      --accent-soft: #f2e2a6;
+      --btn-ink: #141105;
+      --grid-line: rgba(212, 178, 76, 0.045);
+      --glow-spot: rgba(212, 178, 76, 0.13);
+      --orb-1: #8c7223;
+      --orb-2: #c9a63e;
+      --orb-3: #3b4222;
+      --snow-rgb: 245, 236, 196;
+      --shadow-hover: rgba(150, 121, 37, 0.15);
+      --cta-shadow: rgba(212, 178, 76, 0.28);
+      --cta-shadow-hover: rgba(212, 178, 76, 0.44);
+      --flash-border: rgba(234, 205, 112, 0.72);
+      --flash-glow: rgba(212, 178, 76, 0.18);
+      --toast-bg: #d4b24c;
+      --toast-shadow: rgba(212, 178, 76, 0.38);
+      --text: #f5f2e6;
+      --muted: #a39d85;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(4, 9, 20, 0.45); }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Архитектурная сетка */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at 50% 35%, black 32%, transparent 86%);
+      pointer-events: none;
+      z-index: 0;
+      animation: gridMove 22s linear infinite;
+    }
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to { background-position: 52px 52px; }
+    }
+
+    /* Атмосферные сферы */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease;
+      animation: orbPulse 11s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 470px; height: 470px; background: var(--orb-1); top: -120px; left: -120px; }
+    .orb-2 { width: 430px; height: 430px; background: var(--orb-2); bottom: -140px; right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 300px; height: 300px; background: var(--orb-3); top: 42%; left: 48%; animation-delay: -8s; }
+    @keyframes orbPulse {
+      0% { filter: blur(95px) hue-rotate(0deg); }
+      100% { filter: blur(110px) hue-rotate(12deg); }
+    }
+
+    /* Подсветка за курсором */
+    .cursor-glow {
+      position: fixed;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-spot), transparent 65%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.72;
+    }
+
+    .app {
+      position: relative;
+      z-index: 3;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Шапка */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 46px;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: fadeUp 0.55s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--surface-solid), var(--accent-deep));
+      border: 1px solid var(--border-hover);
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 21px;
+      color: #fff;
+      box-shadow: 0 0 28px var(--cta-shadow);
+      animation: iconFloat 4.5s ease-in-out infinite;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent-soft);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px var(--shadow-hover);
+    }
+    .pill-btn.active {
+      border-color: var(--accent);
+      background: var(--glow-spot);
+      color: #fff;
+    }
+    .pill-btn:active { transform: scale(0.97); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--cta-shadow);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    .status-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.28); opacity: 1; }
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 42px;
+      animation: fadeUp 0.65s ease both;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--glow-spot);
+      border: 1px solid var(--border);
+      color: var(--accent-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--text) 48%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 610px;
+      margin: 0 auto;
+    }
+
+    /* Основная сетка */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 24px;
+      align-items: stretch;
+      animation: fadeUp 0.75s ease both;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.35s ease;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* Тонкий переливающийся блик по верхнему краю карточки */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 55%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+      opacity: 0.65;
+      animation: edgeSweep 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes edgeSweep {
+      0%, 25% { left: -60%; opacity: 0; }
+      45% { opacity: 0.75; }
+      70%, 100% { left: 115%; opacity: 0; }
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 28px 72px var(--shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 165px;
+      background: rgba(4, 8, 16, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: all 0.25s ease;
+      margin-bottom: 8px;
+    }
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow-spot);
+    }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--accent-soft);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .chips-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chips-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .shuffle-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-soft);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .shuffle-btn:hover {
+      color: #fff;
+      background: var(--glow-spot);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: chipPop 0.28s ease both;
+    }
+    @keyframes chipPop {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--glow-spot);
+      transform: translateY(-2px);
+    }
+    .chip:active { transform: scale(0.96); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 640px) {
+      .controls { grid-template-columns: 1fr; }
+      .app { padding: 20px 14px 28px; }
+      .card { padding: 20px; }
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: rgba(4, 8, 16, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--glow-spot);
+    }
+
+    .card-actions-bottom {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: var(--btn-ink);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 30px var(--cta-shadow);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-25deg);
+      animation: shimmer 3.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { left: -75%; }
+      55%, 100% { left: 130%; }
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 38px var(--cta-shadow-hover);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Вывод — растягивается на всю высоту правой карточки */
+    .output-box {
+      flex: 1;
+      min-height: 360px;
+      max-height: 540px;
+      background: rgba(4, 8, 16, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--accent-soft);
+      white-space: pre-wrap;
+      overflow-y: auto;
+      margin-bottom: 18px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .output-box.flash {
+      border-color: var(--flash-border);
+      box-shadow: 0 0 28px var(--flash-glow);
+    }
+
+    .output-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: auto;
+    }
+    @media (max-width: 640px) {
+      .output-actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    .btn-secondary {
+      padding: 13px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      color: var(--accent-soft);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--glow-spot);
+      transform: translateY(-1px);
+    }
+    .btn-secondary.copied {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    /* Лоадер */
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .loader.active { display: inline-flex; }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Выдвижная панель истории */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -395px;
+      width: 375px;
+      max-width: 92vw;
+      height: 100vh;
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      padding: 26px 20px;
+      z-index: 20;
+      transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .drawer-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-row .pill-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .history-item:hover {
+      border-color: var(--accent);
+      transform: translateX(-2px);
+    }
+    .history-body { flex: 1; min-width: 0; }
+    .star-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .star-btn:hover { transform: scale(1.15); color: var(--accent-soft); }
+    .star-btn.active { color: var(--accent); }
+
+    /* Модалка API */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 40;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: grid;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hover);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      animation: fadeUp 0.25s ease;
+    }
+    .modal h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .modal p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .modal input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(4, 8, 16, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--accent); }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Тост */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--toast-bg);
+      color: var(--btn-ink);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px var(--toast-shadow);
+      z-index: 50;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Аккуратный футер */
+    footer {
+      margin-top: auto;
+      padding-top: 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .footer-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--accent-soft);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1" id="orb1"></div>
+  <div class="orb orb-2" id="orb2"></div>
+  <div class="orb orb-3" id="orb3"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">R</div>
+        <div>
+          <div class="brand-name">Railvex Forge</div>
+          <div class="brand-sub">RAILVEX PROJECT • Prompt Studio</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="pill-btn" id="themeBtn" type="button">Тема: Лёд</button>
+        <button class="pill-btn" id="apiBtn" type="button">
+          <span class="status-dot" id="apiDot"></span>
+          <span id="apiBtnText">API Ключ</span>
+        </button>
+        <button class="pill-btn" id="openHistoryBtn" type="button">История</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-badge">Winter Edition • Web &amp; App Ready</div>
+      <h1>Превращай сырую мысль<br>в сильный промпт</h1>
+      <p>Напиши 1–2 предложения как есть. Railvex Forge сам определит задачу, выстроит структуру и выдаст готовый промпт для любой нейросети.</p>
+    </section>
+
+    <main class="grid">
+      <section class="card tilt-card">
+        <div class="card-head">
+          <span class="card-title">01 / Твоя идея</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:600;" id="modeHint">Умный офлайн-движок</span>
+        </div>
+
+        <textarea id="ideaInput" placeholder="Например: хочу сделать короткий ролик для TikTok про наш Discord-сервер, чтобы люди реально захотели зайти..."></textarea>
+        <div class="input-meta">
+          <span>Быстрая сборка: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+          <span id="charCount">0 симв.</span>
+        </div>
+
+        <div class="chips-bar">
+          <span class="chips-label">Случайные идеи для старта:</span>
+          <button class="shuffle-btn" id="shuffleChipsBtn" type="button">Обновить</button>
+        </div>
+        <div class="chips" id="chipsContainer"></div>
+
+        <div class="controls">
+          <div>
+            <label for="modelSelect">Тип нейросети</label>
+            <select id="modelSelect">
+              <option value="any">Любая / Текст</option>
+              <option value="media">Картинки / Видео</option>
+              <option value="code">Код / Техзадача</option>
+            </select>
+          </div>
+          <div>
+            <label for="formatSelect">Формат результата</label>
+            <select id="formatSelect">
+              <option value="prompt">Универсальный промпт</option>
+              <option value="code">ТЗ для кода / сайта</option>
+              <option value="video">Сценарий видео / Shorts</option>
+              <option value="post">Рекламный пост</option>
+            </select>
+          </div>
+          <div>
+            <label for="toneSelect">Стиль подачи</label>
+            <select id="toneSelect">
+              <option value="strict">Чёткий и структурный</option>
+              <option value="bold">Дерзкий и с хуком</option>
+              <option value="simple">Максимально простой</option>
+              <option value="expert">Экспертный</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card-actions-bottom">
+          <button class="btn-primary" id="generateBtn" type="button">Упаковать в промпт</button>
+          <button class="pill-btn" style="padding:14px 16px; border-radius:14px;" id="clearInputBtn" type="button" title="Очистить поле">Очистить</button>
+        </div>
+      </section>
+
+      <section class="card tilt-card">
+        <div class="card-head">
+          <span class="card-title">02 / Готовый промпт</span>
+          <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <span>Собираю…</span>
+          </div>
+        </div>
+
+        <div class="output-box" id="outputBox">Здесь появится готовый структурированный промпт. Впиши идею слева и нажми «Упаковать в промпт».</div>
+
+        <div class="output-actions">
+          <button class="btn-secondary" id="copyBtn" type="button">Копировать</button>
+          <button class="btn-secondary" id="enhanceBtn" type="button">Сильнее</button>
+          <button class="btn-secondary" id="compactBtn" type="button">Сжать</button>
+          <button class="btn-secondary" id="downloadBtn" type="button">Скачать .txt</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div><span class="footer-brand">RAILVEX PROJECT</span> • Railvex Forge</div>
+      <div>В браузере можно установить как отдельное окно через меню «Установить как приложение»</div>
+    </footer>
+  </div>
+
+  <!-- История и избранное -->
+  <aside class="drawer" id="historyDrawer">
+    <div class="drawer-head">
+      <strong style="font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--accent-soft);">История и избранное</strong>
+      <div class="drawer-btns">
+        <button class="pill-btn" id="clearHistoryBtn" type="button">Очистить</button>
+        <button class="pill-btn" id="closeHistoryBtn" type="button">Закрыть</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="pill-btn active" id="filterAllBtn" type="button">Все</button>
+      <button class="pill-btn" id="filterFavBtn" type="button">★ Избранное</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+
+  <!-- Модалка API ключа -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <h3>Подключить Gemini API</h3>
+      <p>Необязательно. Без ключа работает встроенный умный сборщик. Если вставишь ключ Google AI Studio — промпты будет переписывать живая нейросеть. Ключ хранится только в твоём браузере.</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" style="flex:1;" id="clearApiBtn" type="button">Очистить</button>
+        <button class="btn-primary" style="flex:1.4; padding:12px;" id="saveApiBtn" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано в буфер!</div>
+
+  <script>
+    // Курсор + параллакс сфер + лёгкий 3D-наклон карточек
+    const cursorGlow = document.getElementById('cursorGlow');
+    const orb1 = document.getElementById('orb1');
+    const orb2 = document.getElementById('orb2');
+    const orb3 = document.getElementById('orb3');
+
+    window.addEventListener('mousemove', (e) => {
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+
+      const nx = (e.clientX / window.innerWidth - 0.5);
+      const ny = (e.clientY / window.innerHeight - 0.5);
+      orb1.style.transform = `translate(${nx * 36}px, ${ny * 28}px)`;
+      orb2.style.transform = `translate(${nx * -32}px, ${ny * -26}px)`;
+      orb3.style.transform = `translate(${nx * 20}px, ${ny * -18}px)`;
+    });
+
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1000px) rotateX(${(-y * 2.2).toFixed(2)}deg) rotateY(${(x * 2.2).toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // Переключение двух тем (Лёд / Холодный тёмно-жёлтый)
+    const themeBtn = document.getElementById('themeBtn');
+    let savedTheme = localStorage.getItem('railvex_forge_theme') || 'ice';
+
+    function applyTheme(theme) {
+      savedTheme = theme;
+      if (theme === 'amber') {
+        document.body.classList.add('theme-amber-cold');
+        themeBtn.textContent = 'Тема: Золото';
+      } else {
+        document.body.classList.remove('theme-amber-cold');
+        themeBtn.textContent = 'Тема: Лёд';
+      }
+      localStorage.setItem('railvex_forge_theme', theme);
+    }
+    applyTheme(savedTheme);
+
+    themeBtn.onclick = () => {
+      applyTheme(savedTheme === 'ice' ? 'amber' : 'ice');
+    };
+
+    // Густой живой снег с покачиванием
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 135; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 0.7,
+        s: Math.random() * 1.05 + 0.35,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: Math.random() * 0.025 + 0.01,
+        alpha: Math.random() * 0.55 + 0.35
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const snowRgb = getComputedStyle(document.body).getPropertyValue('--snow-rgb').trim() || '224, 242, 254';
+      flakes.forEach((f) => {
+        f.sway += f.swaySpeed;
+        f.x += Math.sin(f.sway) * 0.55;
+        f.y += f.s;
+
+        if (f.y > canvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = canvas.width + 6;
+
+        ctx.fillStyle = `rgba(${snowRgb}, ${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    // Большой пул случайных идей
+    const IDEA_POOL = [
+      { label: 'Дизайн кофейни', text: 'Придумай концепцию и интерьер маленькой уютной кофейни с холодным светом, деревом и меню из 8 позиций' },
+      { label: 'Ужин из остатков', text: 'Составь быстрый рецепт вкусного ужина из курицы, риса, замороженных овощей и сыра за 25 минут' },
+      { label: 'Разбор вещей дома', text: 'Сделай пошаговый план, как за выходные навести порядок в шкафу и комнате без выгорания' },
+      { label: 'Сценарий TikTok', text: 'Напиши сценарий короткого ролика на 20 секунд с цепляющим хуком в первые 2 секунды и живой концовкой' },
+      { label: 'Бюджет на месяц', text: 'Помоги разбить месячный бюджет на еду, жильё, транспорт, развлечения и подушку безопасности' },
+      { label: 'Лендинг проекта', text: 'Собери структуру и ТЗ для современного лендинга с плавными анимациями и тёмной темой' },
+      { label: 'Подарок другу', text: 'Подбери 6 необычных идей подарка для друга, который любит игры, музыку и уютные вечера' },
+      { label: 'Объяснение темы', text: 'Объясни сложную тему простыми словами на бытовых примерах, без заумных терминов' },
+      { label: 'План тренировки', text: 'Составь домашнюю тренировку на 20 минут без инвентаря для разминки и тонуса мышц' },
+      { label: 'Анонс в Discord', text: 'Напиши яркий, живой анонс события для Discord-сервера, чтобы участники точно заглянули' },
+      { label: 'Поездка на выходные', text: 'Спланируй маршрут на 2 дня в соседний город: куда зайти перекусить, погулять и что посмотреть' },
+      { label: 'Продающий пост', text: 'Напиши честный и цепляющий текст объявления, чтобы быстро продать вещь без скучных штампов' },
+      { label: 'Идея мини-игры', text: 'Придумай механику и атмосферу небольшой браузерной игры на 5 минут с понятным циклом прогресса' },
+      { label: 'Меню на неделю', text: 'Составь простое меню завтраков, обедов и ужинов на 5 дней с коротким списком покупок' },
+      { label: 'Чек-лист переезда', text: 'Собери подробный чек-лист для переезда: что упаковать заранее, что проверить и ничего не забыть' },
+      { label: 'Скрипт для бота', text: 'Напиши ТЗ для полезного Telegram- или Discord-бота с командами, модерацией и быстрыми ответами' },
+      { label: 'Разбор ошибки в коде', text: 'Помоги найти причину бага и объясни, как исправить его аккуратно и без костылей' },
+      { label: 'Оформление комнаты', text: 'Предложи идеи освещения, декора и расстановки стола для комфортной работы и отдыха за ПК' },
+      { label: 'Письмо или отказ', text: 'Напиши вежливое, но чёткое сообщение, чтобы красиво отказать или перенести встречу без неловкости' },
+      { label: 'Подготовка к экзамену', text: 'Разбей большой материал на 7-дневный план повторения с короткими самопроверками' },
+      { label: 'Напиток дома', text: 'Придумай 4 необычных домашних напитка на базе эспрессо, какао или цитрусов' },
+      { label: 'Плейлист под настроение', text: 'Подбери вайб и жанры музыки под ночной кодинг, спокойную учёбу или драйвовую поездку' },
+      { label: 'Сравнение вариантов', text: 'Сравни два варианта решения задачи по плюсам, минусам, цене и скорости реализации' },
+      { label: 'Утренний ритуал', text: 'Собери лёгкий 15-минутный утренний распорядок, чтобы просыпаться бодрее без залипания в телефон' }
+    ];
+
+    const chipsContainer = document.getElementById('chipsContainer');
+    const ideaInput = document.getElementById('ideaInput');
+    const charCount = document.getElementById('charCount');
+    const modelSelect = document.getElementById('modelSelect');
+    const formatSelect = document.getElementById('formatSelect');
+    const toneSelect = document.getElementById('toneSelect');
+    const outputBox = document.getElementById('outputBox');
+    const loader = document.getElementById('loader');
+    const toast = document.getElementById('toast');
+    const historyDrawer = document.getElementById('historyDrawer');
+    const historyList = document.getElementById('historyList');
+    const filterAllBtn = document.getElementById('filterAllBtn');
+    const filterFavBtn = document.getElementById('filterFavBtn');
+    const apiModal = document.getElementById('apiModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const apiDot = document.getElementById('apiDot');
+    const apiBtnText = document.getElementById('apiBtnText');
+    const modeHint = document.getElementById('modeHint');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function updateCharCount() {
+      charCount.textContent = `${ideaInput.value.length} симв.`;
+    }
+
+    // Автосохранение черновика
+    const savedDraft = localStorage.getItem('railvex_forge_draft');
+    if (savedDraft) {
+      ideaInput.value = savedDraft;
+    }
+    ideaInput.addEventListener('input', () => {
+      localStorage.setItem('railvex_forge_draft', ideaInput.value);
+      updateCharCount();
+    });
+    updateCharCount();
+
+    function renderRandomChips() {
+      const shuffled = [...IDEA_POOL].sort(() => Math.random() - 0.5).slice(0, 4);
+      chipsContainer.innerHTML = '';
+      shuffled.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.style.animationDelay = `${idx * 45}ms`;
+        btn.textContent = item.label;
+        btn.title = item.text;
+        btn.onclick = () => {
+          ideaInput.value = item.text;
+          localStorage.setItem('railvex_forge_draft', ideaInput.value);
+          updateCharCount();
+          ideaInput.focus();
+        };
+        chipsContainer.appendChild(btn);
+      });
+    }
+    renderRandomChips();
+    document.getElementById('shuffleChipsBtn').onclick = renderRandomChips;
+
+    let apiKey = localStorage.getItem('railvex_forge_gemini_key') || '';
+    let history = JSON.parse(localStorage.getItem('railvex_forge_history') || '[]');
+    let historyFilter = 'all';
+    let lastOutput = '';
+
+    document.getElementById('clearInputBtn').onclick = () => {
+      ideaInput.value = '';
+      localStorage.removeItem('railvex_forge_draft');
+      updateCharCount();
+      ideaInput.focus();
+    };
+
+    ideaInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runGeneration('normal');
+      }
+    });
+
+    function updateApiUI() {
+      if (apiKey) {
+        apiDot.classList.add('online');
+        apiBtnText.textContent = 'Gemini ON';
+        modeHint.textContent = 'Живой Gemini API';
+      } else {
+        apiDot.classList.remove('online');
+        apiBtnText.textContent = 'API Ключ';
+        modeHint.textContent = 'Умный офлайн-движок';
+      }
+    }
+    updateApiUI();
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('apiBtn').onclick = () => {
+      apiKeyInput.value = apiKey;
+      apiModal.classList.add('open');
+    };
+    apiModal.onclick = (e) => { if (e.target === apiModal) apiModal.classList.remove('open'); };
+    document.getElementById('saveApiBtn').onclick = () => {
+      apiKey = apiKeyInput.value.trim();
+      localStorage.setItem('railvex_forge_gemini_key', apiKey);
+      updateApiUI();
+      apiModal.classList.remove('open');
+      showToast(apiKey ? 'Gemini API подключён' : 'Ключ сброшен');
+    };
+    document.getElementById('clearApiBtn').onclick = () => {
+      apiKey = '';
+      apiKeyInput.value = '';
+      localStorage.removeItem('railvex_forge_gemini_key');
+      updateApiUI();
+      apiModal.classList.remove('open');
+      showToast('Переключено на офлайн-движок');
+    };
+
+    function saveHistory() {
+      const favs = history.filter((x) => x.fav);
+      const regulars = history.filter((x) => !x.fav).slice(0, Math.max(0, 15 - favs.length));
+      history = [...favs, ...regulars];
+      localStorage.setItem('railvex_forge_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const source = historyFilter === 'fav' ? history.filter((x) => x.fav) : history;
+      if (!source.length) {
+        historyList.innerHTML = `<div style="color:var(--muted);font-size:13px;">${historyFilter === 'fav' ? 'В избранном пока пусто. Нажми на ☆ у нужного промпта.' : 'Пока пусто. Сгенерируй первый промпт.'}</div>`;
+        return;
+      }
+      const sorted = [...source].sort((a, b) => Number(Boolean(b.fav)) - Number(Boolean(a.fav)));
+      historyList.innerHTML = sorted.map((item) => {
+        const realIdx = history.indexOf(item);
+        return `
+          <div class="history-item" data-idx="${realIdx}">
+            <div class="history-body">
+              <div style="color:var(--accent-soft);font-weight:700;margin-bottom:4px;">${item.title}</div>
+              <div style="opacity:0.78;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.text}</div>
+            </div>
+            <button class="star-btn ${item.fav ? 'active' : ''}" type="button" data-star="${realIdx}" title="В избранное">${item.fav ? '★' : '☆'}</button>
+          </div>
+        `;
+      }).join('');
+
+      historyList.querySelectorAll('.star-btn').forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.star);
+          history[idx].fav = !history[idx].fav;
+          saveHistory();
+          showToast(history[idx].fav ? 'Добавлено в избранное' : 'Убрано из избранного');
+        };
+      });
+
+      historyList.querySelectorAll('.history-item').forEach((el) => {
+        el.onclick = () => {
+          lastOutput = history[Number(el.dataset.idx)].text;
+          outputBox.textContent = lastOutput;
+          historyDrawer.classList.remove('open');
+        };
+      });
+    }
+    renderHistory();
+
+    filterAllBtn.onclick = () => {
+      historyFilter = 'all';
+      filterAllBtn.classList.add('active');
+      filterFavBtn.classList.remove('active');
+      renderHistory();
+    };
+    filterFavBtn.onclick = () => {
+      historyFilter = 'fav';
+      filterFavBtn.classList.add('active');
+      filterAllBtn.classList.remove('active');
+      renderHistory();
+    };
+
+    document.getElementById('clearHistoryBtn').onclick = () => {
+      history = history.filter((x) => x.fav);
+      saveHistory();
+      showToast('Обычная история очищена');
+    };
+    document.getElementById('openHistoryBtn').onclick = () => historyDrawer.classList.add('open');
+    document.getElementById('closeHistoryBtn').onclick = () => historyDrawer.classList.remove('open');
+
+    function buildSmartPrompt(idea, modelType, format, tone, mode = 'normal') {
+      const lower = idea.toLowerCase();
+      let domainNote = 'Универсальная задача.';
+      if (/сайт|лендинг|html|css|код|приложени|бот|игр|баг/.test(lower)) {
+        domainNote = 'Сфера: разработка и UI/UX. Сразу дай продуманную архитектуру, логику и практичный результат.';
+      } else if (/тикток|tiktok|shorts|рилс|reels|видео|ролик|сценари/.test(lower)) {
+        domainNote = 'Сфера: короткий видеоконтент. Сделай упор на сильный хук в первые секунды, темп и яркую концовку.';
+      } else if (/кофейн|интерьер|комнат|ужин|рецепт|бюджет|трениров|поезд|переезд|подарок/.test(lower)) {
+        domainNote = 'Сфера: реальная жизнь и практические задачи. Дай конкретные, реалистичные шаги и варианты без лишней теории.';
+      } else if (/прода|авито|пост|реклам|дискорд|discord|анонс/.test(lower)) {
+        domainNote = 'Сфера: коммуникации и продвижение. Избегай штампов и дай акцент на живой пользе для читателя.';
+      } else if (/объясн|учёб|экзамен|тема|пример/.test(lower)) {
+        domainNote = 'Сфера: обучение. Иди от простого к сложному и обязательно подкрепи наглядными примерами.';
+      }
+
+      const modelHints = {
+        any: 'Оптимизировано под текстовые LLM общего назначения.',
+        media: 'Заточено под визуальные/видео генераторы: опиши композицию, свет, ракурс, настроение и ключевые детали без абстрактной воды.',
+        code: 'Заточено под кодовые модели: укажи структуру, крайние случаи, чистоту кода и ожидаемый формат ответа.'
+      };
+
+      const roles = {
+        prompt: 'Сильный AI-стратег и промпт-инженер',
+        code: 'Senior разработчик и UI/UX-архитектор',
+        video: 'Сценарист динамичных коротких видео',
+        post: 'Живой копирайтер и специалист по вовлечению'
+      };
+      const tones = {
+        strict: 'Чётко, структурно, по пунктам, без воды и общих фраз.',
+        bold: 'Энергично, с сильным хуком в первой строке и живым стилем.',
+        simple: 'Максимально понятным языком, короткими фразами, без сложных терминов.',
+        expert: 'Глубоко, профессионально, с конкретными деталями и аргументацией.'
+      };
+
+      if (mode === 'compact') {
+        return `Ты — ${roles[format]}.
+Задача: «${idea}».
+Стиль: ${tones[tone]}
+Требования: без вступлений и воды, сразу готовый структурированный результат. ${modelHints[modelType]}`;
+      }
+
+      const boostBlock = mode === 'enhanced'
+        ? `\nУСИЛЕНИЕ (PRO-РЕЖИМ):\n- Убери любые клише и «водные» вступления.\n- Добавь 2 альтернативных варианта подачи.\n- В конце дай короткий чек-лист, как проверить качество результата.`
+        : '';
+
+      return `РОЛЬ:
+Ты — ${roles[format]}.
+
+ЦЕЛЕВАЯ МОДЕЛЬ:
+${modelHints[modelType]}
+
+КОНТЕКСТ:
+${domainNote}
+
+ИСХОДНАЯ ЗАДАЧА:
+«${idea}»
+
+ТРЕБОВАНИЯ:
+1. Стиль подачи: ${tones[tone]}
+2. Дай сразу готовый к использованию результат без лишних предисловий.
+3. Раздели ответ на чёткие логические блоки с заголовками.
+4. Если каких-то деталей не хватает — сделай разумные допущения и кратко отметь их.${boostBlock}
+
+ФОРМАТ ВЫВОДА:
+Структурированный финальный ответ, который можно сразу скопировать и применить.`;
+    }
+
+    function typeText(text) {
+      outputBox.textContent = '';
+      outputBox.classList.add('flash');
+      setTimeout(() => outputBox.classList.remove('flash'), 650);
+
+      let i = 0;
+      const step = Math.max(3, Math.floor(text.length / 40));
+      const timer = setInterval(() => {
+        outputBox.textContent += text.slice(i, i + step);
+        i += step;
+        if (i >= text.length) clearInterval(timer);
+      }, 14);
+    }
+
+    async function callGemini(idea, modelType, format, tone, mode) {
+      const modeNote = mode === 'enhanced'
+        ? 'Сделай версию заметно сильнее: убери воду, добавь конкретные ограничения и чек-лист качества.'
+        : mode === 'compact'
+          ? 'Сделай максимально короткую, плотную версию промпта (4–6 строк), без лишних блоков.'
+          : '';
+
+      const prompt = `Ты — профессиональный промпт-инженер. Преврати сырую идею пользователя в один мощный, чёткий, готовый к копированию промпт на русском языке.
+Идея: "${idea}"
+Тип нейросети: ${modelType}
+Формат: ${format}
+Стиль: ${tone}
+${modeNote}
+Выдай ТОЛЬКО сам готовый промпт, без лишних вступлений.`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error('Ошибка API');
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+    }
+
+    async function runGeneration(mode = 'normal') {
+      const idea = ideaInput.value.trim();
+      if (!idea) {
+        showToast('Сначала напиши идею слева');
+        ideaInput.focus();
+        return;
+      }
+      loader.classList.add('active');
+      let result = '';
+      try {
+        if (apiKey) {
+          result = await callGemini(idea, modelSelect.value, formatSelect.value, toneSelect.value, mode);
+        }
+      } catch {
+        showToast('API не ответил — собрал локально');
+      }
+      if (!result) {
+        result = buildSmartPrompt(idea, modelSelect.value, formatSelect.value, toneSelect.value, mode);
+      }
+      loader.classList.remove('active');
+      lastOutput = result;
+      typeText(result);
+
+      history.unshift({
+        title: idea.slice(0, 40) + (idea.length > 40 ? '…' : ''),
+        text: result,
+        fav: false
+      });
+      saveHistory();
+    }
+
+    document.getElementById('generateBtn').onclick = () => runGeneration('normal');
+    document.getElementById('enhanceBtn').onclick = () => runGeneration('enhanced');
+    document.getElementById('compactBtn').onclick = () => runGeneration('compact');
+
+    copyBtn.onclick = async () => {
+      if (!outputBox.textContent.trim()) return;
+      try {
+        await navigator.clipboard.writeText(outputBox.textContent);
+        copyBtn.textContent = '✓ Скопировано';
+        copyBtn.classList.add('copied');
+        showToast('Скопировано в буфер!');
+        setTimeout(() => {
+          copyBtn.textContent = 'Копировать';
+          copyBtn.classList.remove('copied');
+        }, 1500);
+      } catch {
+        showToast('Не удалось скопировать');
+      }
+    };
+
+    document.getElementById('downloadBtn').onclick = () => {
+      const content = outputBox.textContent.trim();
+      if (!content) return;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'railvex-forge-prompt.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл .txt скачан');
+    };
+  </script>
+</body>
+</html>
